@@ -558,7 +558,43 @@ p.ph, li.ph, blockquote.ph, .ph-bloco {
 
 .sobre-texto h3 {
   font-size: clamp(1.8rem, 3.5vw, 2.6rem);
-  margin: 8px 0 12px;
+  margin: 8px 0 8px;
+}
+
+.sobre-texto p {
+  margin: 0 0 1em;
+  max-width: 42rem;
+}
+
+.sobre-texto .ja-passou {
+  margin-top: var(--espaco-4);
+  margin-bottom: 0;
+}
+
+.sobre-texto .sobre-cargo {
+  font-family: var(--fonte-mono);
+  font-weight: 700;
+  font-size: clamp(0.875rem, 1.7vw, 1rem);
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  color: var(--cor-ultramar);
+  margin: 0 0 1.35em;
+}
+
+.sobre-texto .leo-ia {
+  font-family: var(--fonte-display);
+  font-weight: 700;
+  font-size: clamp(1rem, 1.8vw, 1.15rem);
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  color: var(--cor-tinta);
+  background: var(--cor-limao);
+  display: block;
+  width: fit-content;
+  padding: 0.2em 0.45em;
+  border-radius: 8px;
+  margin: 0.75em 0 0;
+  max-width: 100%;
 }
 
 .citacao {
@@ -839,8 +875,6 @@ p.ph, li.ph, blockquote.ph, .ph-bloco {
   max-width: 28ch;
   font-size: 0.95rem;
 }
-.leo-ia { margin-top: var(--espaco-4); max-width: 42rem; }
-
 .footer-base {
   margin-top: var(--espaco-5);
   padding-top: var(--espaco-3);
