@@ -202,6 +202,17 @@
     } else {
       console.warn('[Akoma] LEADS_ENDPOINT vazio em assets/js/config.js: lead não enviado (origem: ' + form.dataset.origem + ').');
     }
+
+    /* RD Station: não bloqueia o download se falhar. Identificador em data-rd (ex.: ebook-crm). */
+    if (window.AkomaRD) {
+      window.AkomaRD.enviar({
+        identificador: form.dataset.rd || ('ebook-' + String(form.dataset.origem || '').replace(/^lp-/, '')),
+        email: form.email.value,
+        nome: form.nome.value,
+        empresa: form.empresa.value,
+        celular: form.whatsapp.value
+      });
+    }
     mostrarObrigado();
   });
 })();
