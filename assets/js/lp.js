@@ -128,6 +128,22 @@
     input.addEventListener('change', function () { if (input.type === 'checkbox') mostrarErro(input); });
   });
 
+  /* Meta Pixel (base no <head> de cada LP). Sem fbq (bloqueador de anúncios), não faz nada. */
+  function novoEventId() {
+    try { if (window.crypto && crypto.randomUUID) return 'lp-' + crypto.randomUUID(); } catch (e) {}
+    return 'lp-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  }
+  function pixelEvento(evento, nomeEbook, eventId) {
+    if (typeof window.fbq !== 'function') return;
+    try { window.fbq('track', evento, { content_name: nomeEbook }, { eventID: eventId }); } catch (e) { console.warn('[Akoma] Pixel: falha ao registrar ' + evento, e); }
+  }
+  function pixelLead(nomeEbook, eventId) {
+    pixelEvento('Lead', nomeEbook, eventId);
+    /* CompleteRegistration: mesmo momento do Lead, mas com eventID próprio (sufixo -cr)
+       para a Meta não deduplicar os dois. Usado pelas campanhas de Vendas, onde o Lead não pode ser otimizado. */
+    pixelEvento('CompleteRegistration', nomeEbook, eventId + '-cr');
+  }
+
   function utm(nome) {
     try { return new URLSearchParams(window.location.search).get(nome) || ''; } catch (e) { return ''; }
   }
@@ -218,12 +234,20 @@
 
     /* RD Station: não bloqueia o download se falhar. Identificador em data-rd (ex.: ebook-crm). */
     if (window.AkomaRD) {
-      window.AkomaRD.enviar({
-        identificador: form.dataset.rd || ('ebook-' + String(form.dataset.origem || '').replace(/^lp-/, '')),
+      var identificador = form.dataset.rd || ('ebook-' + String(form.dataset.origem || '').replace(/^lp-/, ''));
+      var envioRD = window.AkomaRD.enviar({
+        identificador: identificador,
         email: form.email.value,
         nome: form.nome.value,
         empresa: form.empresa.value,
         celular: form.whatsapp.value
+      });
+      /* Meta Pixel: Lead só depois que o RD Station aceitou o envio (HTTP 2xx). */
+      var eventId = novoEventId();
+      Promise.resolve(envioRD).then(function (res) {
+        if (res && res.status >= 200 && res.status < 300) {
+          pixelLead(identificador, eventId);
+        }
       });
     }
     mostrarObrigado();
