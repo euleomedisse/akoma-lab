@@ -145,6 +145,27 @@
     return ok;
   }
 
+  function valorDe(form, nome) {
+    var el = form.elements[nome];
+    return el && typeof el.value === "string" ? el.value.trim() : "";
+  }
+
+  function enviarAoRD(form) {
+    if (!window.AkomaRD || !form.dataset.rd) return;
+    var tags = [];
+    var desafio = valorDe(form, "desafio");
+    if (desafio) tags.push("desafio-" + window.AkomaRD.slug(desafio));
+    if (form.elements.optin && form.elements.optin.checked) tags.push("optin-conteudos");
+    window.AkomaRD.enviar({
+      identificador: form.dataset.rd,
+      email: valorDe(form, "email"),
+      nome: valorDe(form, "nome"),
+      empresa: valorDe(form, "empresa"),
+      mensagem: [desafio && ("Desafio: " + desafio), valorDe(form, "detalhe")].filter(Boolean).join("\n"),
+      tags: tags
+    });
+  }
+
   document.querySelectorAll("form.js-form").forEach(function (form) {
     form.addEventListener("input", function (event) {
       var campo = event.target.closest(".campo");
@@ -157,7 +178,8 @@
       if (!validar(form)) return;
       var btn = form.querySelector("[type='submit']");
       if (btn) btn.textContent = "Enviando...";
-      /* TODO: conectar o envio (CRM, e-mail ou serviço). Front-end apenas, action="#". */
+      /* RD Station Marketing: não bloqueia o fluxo se falhar. Identificador em data-rd (site-contato). */
+      enviarAoRD(form);
       window.setTimeout(function () {
         form.classList.add("is-sucesso");
         var sucesso = form.querySelector(".form-sucesso-bloco");
