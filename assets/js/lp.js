@@ -92,13 +92,26 @@
     empresa: { valueMissing: 'Qual é a sua empresa ou atividade?' },
     consentimento: { valueMissing: 'Pra enviar o e-book, precisamos do seu aceite.' }
   };
+  function aplicarRegraEmail(input) {
+    if (!input || input.name !== 'email') return;
+    input.setCustomValidity('');
+    if (!input.value || input.validity.valueMissing || input.validity.typeMismatch) return;
+    if (!window.AkomaEmail) {
+      input.setCustomValidity('Não deu pra conferir o e-mail agora. Recarrega a página e tenta de novo.');
+      return;
+    }
+    var motivo = AkomaEmail.motivo(input.value);
+    if (motivo === 'livre' || motivo === 'temporario') input.setCustomValidity(AkomaEmail.mensagem);
+  }
   function mensagem(input) {
     var v = input.validity, m = MSG[input.name] || {};
     if (v.valid) return '';
+    if (v.customError && input.validationMessage) return input.validationMessage;
     for (var k in m) { if (v[k]) return m[k]; }
     return input.validationMessage;
   }
   function mostrarErro(input) {
+    aplicarRegraEmail(input);
     var caixa = input.closest('.campo, .aceite');
     var alvo = document.getElementById(input.getAttribute('aria-describedby'));
     var txt = mensagem(input);
