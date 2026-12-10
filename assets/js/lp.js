@@ -133,9 +133,15 @@
     try { if (window.crypto && crypto.randomUUID) return 'lp-' + crypto.randomUUID(); } catch (e) {}
     return 'lp-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
   }
-  function pixelLead(nomeEbook, eventId) {
+  function pixelEvento(evento, nomeEbook, eventId) {
     if (typeof window.fbq !== 'function') return;
-    try { window.fbq('track', 'Lead', { content_name: nomeEbook }, { eventID: eventId }); } catch (e) { console.warn('[Akoma] Pixel: falha ao registrar Lead', e); }
+    try { window.fbq('track', evento, { content_name: nomeEbook }, { eventID: eventId }); } catch (e) { console.warn('[Akoma] Pixel: falha ao registrar ' + evento, e); }
+  }
+  function pixelLead(nomeEbook, eventId) {
+    pixelEvento('Lead', nomeEbook, eventId);
+    /* CompleteRegistration: mesmo momento do Lead, mas com eventID próprio (sufixo -cr)
+       para a Meta não deduplicar os dois. Usado pelas campanhas de Vendas, onde o Lead não pode ser otimizado. */
+    pixelEvento('CompleteRegistration', nomeEbook, eventId + '-cr');
   }
 
   function utm(nome) {
